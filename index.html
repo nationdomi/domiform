@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>hi team :)</title>
+
+<style>
+:root{
+  --void:#04070A; --deep:#080D13; --panel:#0C131B;
+  --line:#17232F; --line2:#243748;
+  --volt:#A5EB01; --cyan:#09CCEA; --blue:#35A7F9;
+  --text:#E7EEF4; --mute:#7288A0; --dim:#495D70; --red:#FF4757;
+  --disp:'Oswald','Bahnschrift Condensed','Bahnschrift','Arial Narrow','Helvetica Neue',sans-serif;
+  --body:'Archivo','Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;
+  --mono:'JetBrains Mono','Cascadia Mono',Consolas,ui-monospace,SFMono-Regular,monospace;
+  --gut:clamp(18px,5vw,44px);
+  --r:12px; --rs:8px; --rx:5px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--void);
+  color:var(--text);
+  font-family:var(--body);
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea{font-family:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--volt);outline-offset:2px}
+::selection{background:var(--volt);color:#000}
+
+/* ambient fields, same idea as the site: few, very large, very soft */
+.ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(140px)}
+.orb.o1{width:90vw;aspect-ratio:1;background:radial-gradient(circle,var(--blue),transparent 62%);
+  top:-46vw;left:-32vw;opacity:.34;animation:d1 46s ease-in-out infinite alternate}
+.orb.o2{width:80vw;aspect-ratio:1;background:radial-gradient(circle,var(--cyan),transparent 64%);
+  top:-12vh;right:-38vw;opacity:.3;animation:d2 52s ease-in-out infinite alternate}
+.orb.o3{width:62vw;aspect-ratio:1;background:radial-gradient(circle,var(--volt),transparent 66%);
+  bottom:-34vh;right:-16vw;opacity:.12;animation:d3 38s ease-in-out infinite alternate}
+@keyframes d1{from{transform:translate(0,0) scale(1)}to{transform:translate(3vw,4vh) scale(1.1)}}
+@keyframes d2{from{transform:translate(0,0) scale(1.04)}to{transform:translate(-4vw,3vh) scale(.94)}}
+@keyframes d3{from{transform:translate(0,0) scale(.97)}to{transform:translate(2vw,-3vh) scale(1.08)}}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E")}
+@media(prefers-reduced-motion:reduce){.orb{animation:none}}
+
+/* ---------- shell ---------- */
+.shell{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 var(--gut) 90px}
+.view{display:none}
+.view.on{display:block}
+
+/* ---------- masthead ---------- */
+.mast{padding:clamp(38px,8vw,74px) 0 0}
+.lock{display:block;color:var(--text);margin-bottom:clamp(30px,6vw,44px)}
+.lock svg{width:clamp(150px,32vw,200px);height:auto;display:block}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
+.eyebrow b{color:var(--volt);font-weight:500}
+.h1{font-family:var(--disp);font-stretch:condensed;font-weight:500;text-transform:none;
+  line-height:.9;letter-spacing:-.012em;font-size:clamp(56px,13vw,124px)}
+.h1 span{color:var(--volt)}
+.note{margin-top:26px;max-width:50ch;font-size:16px;color:var(--mute)}
+.note strong{color:var(--text);font-weight:600}
+.sig{margin-top:20px;font-family:var(--disp);font-stretch:condensed;font-size:26px;
+  text-transform:none;color:var(--text)}
+.sig b{color:var(--volt);font-weight:500}
+
+/* wedge taken from the logo geometry */
+.wedge{height:46px;margin:clamp(30px,6vw,48px) 0 clamp(24px,5vw,36px);
+  background:linear-gradient(90deg,var(--line2),var(--line) 60%,transparent);
+  clip-path:polygon(0 0,100% 0,100% 2px,62% 100%,38% 2px,0 2px)}
+
+/* ---------- progress ---------- */
+.rail{position:sticky;top:0;z-index:20;display:flex;gap:4px;padding:14px 0 13px;
+  background:linear-gradient(var(--void) 62%,transparent)}
+.seg{flex:1;height:3px;background:var(--line2);border-radius:2px;transition:background .25s,box-shadow .25s}
+.seg.lit{background:var(--volt);box-shadow:0 0 10px -2px rgba(165,235,1,.6)}
+.railnote{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--dim);padding-bottom:22px;background:var(--void)}
+.railnote span{color:var(--mute)}
+
+/* ---------- questions ---------- */
+.qlist{display:flex;flex-direction:column;gap:14px}
+.q{border:1px solid var(--line);background:rgba(8,13,19,.82);border-radius:var(--r);
+  padding:clamp(18px,4vw,26px);transition:border-color .2s;backdrop-filter:blur(6px)}
+.q.answered{border-color:var(--line2)}
+.q.bad{border-color:var(--red)}
+.qhead{display:flex;gap:12px;align-items:baseline;margin-bottom:8px}
+.qnum{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--volt);
+  padding-top:3px;flex:none;font-variant-numeric:tabular-nums}
+.qtext{font-family:var(--disp);font-stretch:condensed;font-weight:400;text-transform:uppercase;
+  font-size:clamp(19px,3.4vw,25px);line-height:1.08;letter-spacing:.004em;text-wrap:balance}
+.opt{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--dim);margin-left:auto;flex:none;padding-top:5px;white-space:nowrap}
+.say{color:var(--mute);font-size:14px;margin:0 0 16px 22px;max-width:46ch}
+.qhead + .choices,.qhead + .tin,.qhead + .sub{margin-top:8px}
+
+.choices{display:flex;flex-direction:column;gap:7px}
+.choice{position:relative;display:flex;align-items:center;gap:13px;padding:12px 15px;
+  border:1px solid var(--line2);border-radius:var(--rs);cursor:pointer;
+  background:rgba(4,7,10,.5);transition:border-color .16s,background .16s,color .16s;color:var(--mute)}
+.choice:hover{border-color:#31485E;color:var(--text)}
+.choice input{position:absolute;opacity:0;width:1px;height:1px}
+.choice .dot{flex:none;width:15px;height:15px;border-radius:50%;border:1px solid var(--line2);
+  transition:.16s;display:grid;place-items:center}
+.choice .dot::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--volt);
+  transform:scale(0);transition:transform .16s}
+.choices.multi .dot{border-radius:3px}
+.choices.multi .dot::after{border-radius:1px}
+.choice.on{border-color:var(--volt);background:rgba(165,235,1,.07);color:var(--text)}
+.choice.on .dot{border-color:var(--volt)}
+.choice.on .dot::after{transform:scale(1)}
+.choice input:focus-visible + .dot{outline:2px solid var(--volt);outline-offset:2px}
+.choice .ct{font-size:14.5px}
+
+.tin{width:100%;background:rgba(4,7,10,.62);border:1px solid var(--line2);padding:13px 15px;
+  font-size:15px;border-radius:var(--rs);transition:border-color .18s}
+.tin:focus{border-color:var(--volt);outline:none}
+.tin::placeholder{color:var(--dim)}
+textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
+.sub{margin-top:10px}
+.sublab{font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--dim);display:block;margin-bottom:7px}
+.qerr{color:var(--red);font-family:var(--mono);font-size:10px;letter-spacing:.09em;
+  text-transform:uppercase;margin-top:11px;display:none}
+.q.bad .qerr{display:block}
+
+/* ---------- buttons ---------- */
+.btn{font-family:var(--mono);font-size:11px;letter-spacing:.17em;text-transform:uppercase;
+  padding:14px 24px;border:1px solid var(--line2);border-radius:var(--rx);
+  transition:.16s;color:var(--text);background:rgba(4,7,10,.5)}
+.btn:hover{border-color:var(--volt);color:var(--volt);transform:translateY(-1px)}
+.btn.solid{background:var(--volt);color:#04070A;border-color:var(--volt);font-weight:700}
+.btn.solid:hover{background:#B9FF18;color:#04070A;box-shadow:0 8px 18px -6px rgba(165,235,1,.5)}
+.mini{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;
+  border:1px solid var(--line2);padding:7px 12px;border-radius:var(--rx);transition:.16s;color:var(--mute)}
+.mini:hover{border-color:var(--volt);color:var(--volt)}
+.mini.danger:hover{border-color:var(--red);color:var(--red)}
+.actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:26px}
+.formerr{color:var(--red);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em}
+
+/* ---------- handoff ---------- */
+.handoff{border:1px solid var(--volt);background:rgba(165,235,1,.05);border-radius:var(--r);
+  padding:clamp(22px,5vw,34px);margin-top:clamp(30px,7vw,54px)}
+.handoff h2{font-family:var(--disp);font-stretch:condensed;text-transform:none;font-weight:500;
+  font-size:clamp(38px,8vw,62px);line-height:.92;color:var(--volt)}
+.handoff p{color:var(--mute);margin-top:14px;max-width:48ch}
+.codebox{margin-top:22px;border:1px solid var(--line2);background:rgba(4,7,10,.72);border-radius:var(--rs);
+  padding:15px 16px;font-family:var(--mono);font-size:11.5px;line-height:1.75;color:var(--cyan);
+  word-break:break-all;max-height:150px;overflow-y:auto}
+.steps{list-style:none;counter-reset:s;margin-top:22px;display:flex;flex-direction:column;gap:9px}
+.steps li{counter-increment:s;display:flex;gap:11px;font-size:14px;color:var(--mute)}
+.steps li::before{content:counter(s,decimal-leading-zero);font-family:var(--mono);font-size:10px;
+  color:var(--volt);padding-top:4px;flex:none}
+
+/* ---------- inbox ---------- */
+.ibar{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+.ibar h2{font-family:var(--disp);font-stretch:condensed;text-transform:uppercase;font-weight:500;
+  font-size:clamp(34px,7vw,58px);line-height:.94}
+.ibar .cnt{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim);
+  font-variant-numeric:tabular-nums}
+.ibar .sp{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+
+.box{border:1px solid var(--line);background:rgba(8,13,19,.82);border-radius:var(--r);margin-bottom:16px;
+  backdrop-filter:blur(6px);overflow:hidden}
+.bhead{display:flex;align-items:center;gap:12px;padding:13px 17px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bhead h3{font-family:var(--disp);font-stretch:condensed;text-transform:uppercase;font-weight:500;font-size:18px}
+.bhead .n{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--dim);
+  font-variant-numeric:tabular-nums}
+.bbody{padding:17px}
+
+.bars{display:flex;flex-direction:column;gap:11px}
+.bar{display:grid;grid-template-columns:1fr 34px;gap:4px 12px;align-items:center}
+.bar .bl{font-size:13.5px;color:var(--mute)}
+.bar .bn{font-family:var(--mono);font-size:12px;text-align:right;font-variant-numeric:tabular-nums;color:var(--text)}
+.bar .track{grid-column:1/-1;height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar .fill{display:block;height:100%;background:var(--volt);border-radius:3px;
+  transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.bar.zero .fill{background:var(--line2)}
+.bar.zero .bn{color:var(--dim)}
+.bar.top .bl{color:var(--text)}
+
+.resp{border-bottom:1px solid var(--line);padding:16px 17px}
+.resp:last-child{border-bottom:none}
+.rtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rname{font-family:var(--disp);font-stretch:condensed;text-transform:uppercase;font-size:20px;font-weight:500}
+.rtop .sp{margin-left:auto}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:11px 0 2px}
+.tag{font-family:var(--mono);font-size:8.5px;letter-spacing:.11em;text-transform:uppercase;
+  padding:4px 8px;border:1px solid var(--line2);color:var(--mute);border-radius:var(--rx)}
+.tag.hi{border-color:var(--volt);color:var(--volt)}
+.qa{margin-top:13px}
+.qa dt{font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim)}
+.qa dd{font-size:14.5px;margin:5px 0 12px;color:var(--text)}
+.qa dd:last-child{margin-bottom:0}
+.qa dd.none{color:var(--dim);font-style:italic}
+
+.empty{padding:34px 17px;text-align:center;color:var(--dim);font-family:var(--mono);
+  font-size:10.5px;letter-spacing:.13em;text-transform:uppercase}
+
+.toast{position:fixed;left:50%;bottom:24px;z-index:80;transform:translateX(-50%) translateY(90px);
+  background:var(--volt);color:#04070A;font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;
+  text-transform:uppercase;font-weight:700;padding:12px 20px;border-radius:var(--rx);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1);pointer-events:none;max-width:88vw;text-align:center}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.toast.bad{background:var(--red);color:#fff}
+
+.foot{margin-top:46px;padding-top:20px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.foot b{color:var(--volt);font-weight:500}
+.foot button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--dim);
+  margin-left:auto;border-bottom:1px solid transparent;transition:.16s;padding-bottom:1px}
+.foot button:hover{color:var(--volt);border-bottom-color:var(--volt)}
+</style>
+</head>
+<body>
+
+<div class="ambient" aria-hidden="true">
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="shell">
+
+  <!-- ================= FORM ================= -->
+  <main class="view on" id="v-form">
+    <div class="mast">
+      <span class="lock">
+        <svg viewBox="937.63 142.31 4285.07 391.54" role="img" aria-label="Amplified">
+          <path fill="currentColor" d="M1569.4,533.85c.61-8.81,1.75-17.62,1.76-26.43.12-111.87.08-223.74.08-335.6,0-8.76,0-17.51,0-29.03,51.4,0,100.73-.41,150.04.62,5.1.11,11.45,7.98,14.81,13.67,35.03,59.24,69.56,118.78,104.28,178.2,3.61,6.18,7.59,12.14,13.15,21,13.25-22.45,25.22-42.59,37.07-62.81,26.56-45.33,53.47-90.46,79.26-136.23,6.4-11.35,13.71-15.04,26.31-14.84,45.1.69,90.21.27,138.26.27v391.17h-129.02v-160.2c-2.37-.48-4.74-.96-7.1-1.44-30.26,53.88-60.52,107.76-90.78,161.64h-111.23c-29.6-53.76-59.19-107.52-88.79-161.27-1.55.66-3.09,1.31-4.64,1.97v159.31h-133.47Z"/><path fill="currentColor" d="M4216.6,533.85c.29-120.74.58-241.47.86-362.21.02-8.73,0-17.46,0-27.57h429.53v107.04h-296.84v33.65h278.56v105.41h-278.8v32.79h298.24v110.89h-431.56Z"/><path fill="currentColor" d="M4744.15,533.85c-6.34,0-11.45-5.15-11.44-11.49.28-116.88.56-233.75.83-350.63.01-5.4.01-10.8,0-16.51,0-6.06,4.72-11.09,10.78-11.46,4.73-.29,8.97-.52,13.22-.52,85.17-.07,170.36-.69,255.52.34,25.73.31,51.81,3.29,77.03,8.45,77.18,15.79,123.03,66.28,130.54,144.99,2.72,28.48,3.32,58.2-1.65,86.19-14.11,79.35-70.23,134.5-156.31,149.38-.67.12-1.32.18-2.01.18-15.62.07-212.84.99-316.52,1.06ZM4865.13,412.17c0,6.3,5.1,11.39,11.41,11.44,48.95.39,96.34,2.96,143.16-1.06,43.22-3.71,69.58-42.8,67.28-87.61-2.54-49.51-28.58-79.53-75.67-81.95-45.04-2.31-90.28-.96-135.43-1.01-.03,0-.07,0-.1,0-6.01.05-10.64,5.43-10.64,11.44v148.75Z"/><path fill="currentColor" d="M937.64,520.5c22.62-48.8,45.53-97.47,67.78-146.44,32.09-70.62,64.14-141.27,95.13-212.37,6.34-14.55,14.26-19.13,29.74-18.86,54.74.95,109.52.72,164.27.1,11.9-.13,18.79,2.94,23.84,14.28,54.43,122.12,109.33,244.02,163.99,366.03,1.46,3.25,1.67,7.06,2.47,10.61h-151.27c-6.99-16.95-14.46-33.73-20.79-50.92-4.18-11.34-10.74-15.64-23.11-15.34-33.98.82-68,.13-102,.33-23.6.14-52.59-7.5-69.31,3.43-17.47,11.42-23.12,40.91-33.93,62.5h-146.82c0-4.57,0-8.96,0-13.35ZM1258.68,353.84c-16.2-33.21-31.28-64.11-48.49-99.38-17.06,34.69-32.36,65.78-48.89,99.38h97.38Z"/><path fill="currentColor" d="M2218.97,533.85c.29-120.73.57-241.46.86-362.19.02-8.73,0-17.47,0-25.14,3.14-1.81,4.36-3.13,5.58-3.14,98.51-.21,197.07-2.42,295.51.21,86.57,2.31,141.26,59.66,142.1,141.95.99,97.62-52.73,161.57-143.32,167.16-47.24,2.92-94.76,1.36-142.16,1.8-7.96.07-15.92.01-25.09.01v79.33h-133.47ZM2351.8,337.73c51.35,0,101.56,1.22,151.66-.53,24.06-.84,36.49-16.87,36.92-39.21.44-22.99-10.56-36.54-36.28-38.95-24.25-2.28-48.83-1.19-73.26-1.34-26.35-.16-52.71-.04-79.05-.04v80.06Z"/><path fill="currentColor" d="M3478.05,533.85V143.37h416.49v117.3h-284.91v37.1h222.33v114.72h-224.88v121.36h-129.02Z"/><path fill="currentColor" d="M2739.51,533.85c.61-8.81,1.74-17.61,1.75-26.42.12-111.86.09-223.72.09-335.58,0-8.76,0-17.51,0-27.71h129.98v259.21h286.38v130.5h-418.21Z"/><path fill="currentColor" d="M3242.25,533.85c.62-8.81,1.76-17.62,1.77-26.43.12-111.91.08-223.82.08-335.73,0-8.75,0-17.5,0-27.62h131.62v389.78h-133.47Z"/><path fill="currentColor" d="M3985.24,533.85c.29-120.82.58-241.64.86-362.46.02-8.72,0-17.43,0-27.42h132.61v389.88h-133.47Z"/>
+        </svg>
+      </span>
+
+      <h1 class="h1">hi team <span>:)</span></h1>
+      <p class="note">I need to dig a little deeper on how you actually deal with the tools you have to browse the roster right now. Just collecting ideas before I build the next thing. <strong>Seven questions, three minutes, no wrong answers.</strong></p>
+      <p class="sig">love, <b>Dom</b></p>
+    </div>
+
+    <div class="wedge" aria-hidden="true"></div>
+
+    <div class="rail" aria-hidden="true" id="rail">
+      <div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div>
+      <div class="seg"></div><div class="seg"></div><div class="seg"></div>
+    </div>
+    <p class="railnote"><span id="rcount">0</span> of 7 answered</p>
+
+    <form class="qlist" id="form" novalidate>
+
+      <section class="q" data-q="1">
+        <div class="qhead"><span class="qnum">01</span>
+          <h2 class="qtext">Your name</h2><span class="opt">Required</span></div>
+        <input class="tin" id="q1" name="q1" autocomplete="name" placeholder="First and last" maxlength="80">
+        <p class="qerr">Put your name so I know who to come back to.</p>
+      </section>
+
+      <section class="q" data-q="2">
+        <div class="qhead"><span class="qnum">02</span>
+          <h2 class="qtext">What usually takes most of your time?</h2>
+          <span class="opt">Required</span></div>
+        <div class="choices" role="radiogroup" aria-label="What takes most of your time" data-name="q2"></div>
+        <div class="sub">
+          <label class="sublab" for="q2more">Explain more please</label>
+          <textarea class="tin" id="q2more" style="min-height:80px"
+            placeholder="What does that actually look like in a week" maxlength="1000"></textarea>
+        </div>
+        <p class="qerr">Pick one, and if you chose Other tell me what it is.</p>
+      </section>
+
+      <section class="q" data-q="3">
+        <div class="qhead"><span class="qnum">03</span>
+          <h2 class="qtext">What do you need most at hand?</h2>
+          <span class="opt">Required</span></div>
+        <p class="say">The stuff you want sitting right in front of you, not two clicks away. Pick as many as you want.</p>
+        <div class="choices multi" role="group" aria-label="What you need at hand" data-name="q3"></div>
+        <div class="sub">
+          <label class="sublab" for="q3other">Something not on that list</label>
+          <input class="tin" id="q3other" placeholder="Optional" maxlength="200">
+        </div>
+        <p class="qerr">Pick at least one.</p>
+      </section>
+
+      <section class="q" data-q="4">
+        <div class="qhead"><span class="qnum">04</span>
+          <h2 class="qtext">When you need a creator's full details, where do you start?</h2>
+          <span class="opt">Required</span></div>
+        <div class="choices" role="radiogroup" aria-label="Where you start" data-name="q4"></div>
+        <p class="qerr">Pick the one you reach for first.</p>
+      </section>
+
+      <section class="q" data-q="5">
+        <div class="qhead"><span class="qnum">05</span>
+          <h2 class="qtext">One thing you could see without looking it up. What is it?</h2>
+          <span class="opt">Required</span></div>
+        <p class="say">A number you always end up checking, a date, a status, whatever you catch yourself hunting for two or three times a day.</p>
+        <input class="tin" id="q5" placeholder="The one thing" maxlength="300">
+        <p class="qerr">Even a rough answer helps here.</p>
+      </section>
+
+      <section class="q" data-q="6">
+        <div class="qhead"><span class="qnum">06</span>
+          <h2 class="qtext">Do you keep track of something that has no field anywhere?</h2>
+          <span class="opt">Required</span></div>
+        <p class="say">Something you hold onto in your own notes because the roster has nowhere to put it.</p>
+        <input class="tin" id="q6" placeholder="Write none if there is nothing" maxlength="300">
+        <p class="qerr">Write none if there is nothing.</p>
+      </section>
+
+      <section class="q" data-q="7">
+        <div class="qhead"><span class="qnum">07</span>
+          <h2 class="qtext">Imagine something that would make all of this a lot easier</h2>
+          <span class="opt">Optional</span></div>
+        <p class="say">Go wild. It does not have to be realistic and I will not hold you to it.</p>
+        <textarea class="tin" id="q7" placeholder="One button that does what" maxlength="2000"></textarea>
+      </section>
+
+      <div class="actions">
+        <button type="submit" class="btn solid">Finish</button>
+        <span class="formerr" id="formerr"></span>
+      </div>
+    </form>
+
+    <p class="foot">Amplified <b>/</b> worldwide
+      <button type="button" id="toinbox">Inbox</button></p>
+  </main>
+
+  <!-- ================= HANDOFF ================= -->
+  <section class="view" id="v-done">
+    <div class="mast"><p class="eyebrow">Amplified <b>/</b> day to day</p></div>
+    <div class="handoff">
+      <h2>that is it</h2>
+      <p>Nothing got sent anywhere. Your answers are packed into the code below and it only counts once you hand it over.</p>
+      <div class="codebox" id="code"></div>
+      <ol class="steps">
+        <li>Copy the code.</li>
+        <li>Send it to Dom on Slack. No message needed, the code is the whole thing.</li>
+        <li>Done. Thank you.</li>
+      </ol>
+      <div class="actions">
+        <button class="btn solid" id="copy">Copy the code</button>
+        <button class="btn" id="back">Change an answer</button>
+      </div>
+    </div>
+    <p class="foot">Amplified <b>/</b> worldwide</p>
+  </section>
+
+  <!-- ================= INBOX ================= -->
+  <section class="view" id="v-inbox">
+    <div class="mast">
+      <p class="eyebrow">Amplified <b>/</b> day to day</p>
+      <div class="ibar" style="margin-top:14px">
+        <h2>Inbox</h2>
+        <span class="cnt" id="icount">0 responses</span>
+        <div class="sp">
+          <button class="mini" id="export">Export CSV</button>
+          <button class="mini danger" id="wipe">Clear all</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="bhead"><h3>Add responses</h3></div>
+      <div class="bbody">
+        <textarea class="tin" id="paste" placeholder="Paste one code, or the whole Slack thread. Every code in the text gets picked up and duplicates are ignored."></textarea>
+        <div class="actions" style="margin-top:14px">
+          <button class="btn solid" id="add">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="summary"></div>
+
+    <div class="box">
+      <div class="bhead"><h3>Responses</h3><span class="n" id="rn">0</span></div>
+      <div id="responses"><p class="empty">Nothing yet</p></div>
+    </div>
+
+    <p class="foot">Stored in this browser only <b>/</b> clearing site data clears the inbox
+      <button type="button" id="toform">Back to the form</button></p>
+  </section>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var Q2 = ['Updating creator numbers and stats', 'Putting information together for a brand or client',
+            'Chasing creators for content or updates', 'Working out pricing for a deal',
+            'Scheduling and calendar coordination', 'Other'];
+  var Q2_OTHER = 5;
+
+  var Q3 = ['Follower and view numbers', 'Engagement rate', 'Contact details',
+            'Best way and time to reach them', 'What they are already booked on',
+            'Which brands they have worked with', 'Games they play',
+            'Region and timezone', 'Anything that blocks a deal'];
+
+  var Q4 = ['The shared roster', 'My own notes or file', 'Asking a teammate',
+            'Going straight to the creator’s channels', 'Depends on what I need'];
+
+  var KEY = 'amp-daytoday-v2';
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- toast ---------- */
+  var toastEl = $('toast'), toastT;
+  function toast(msg, bad) {
+    toastEl.textContent = msg;
+    toastEl.classList.toggle('bad', !!bad);
+    toastEl.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { toastEl.classList.remove('on'); }, 2800);
+  }
+
+  /* ---------- code encoding ---------- */
+  function encode(str) {
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function decode(s) {
+    var b = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (b.length % 4) b += '=';
+    var bin = atob(b), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  /* ---------- build the choice lists ---------- */
+  function build(wrap, options, multi) {
+    var name = wrap.getAttribute('data-name');
+    options.forEach(function (text, i) {
+      var l = document.createElement('label');
+      l.className = 'choice';
+      var input = document.createElement('input');
+      input.type = multi ? 'checkbox' : 'radio';
+      input.name = name; input.value = String(i);
+      var dot = document.createElement('span'); dot.className = 'dot';
+      var ct = document.createElement('span'); ct.className = 'ct'; ct.textContent = text;
+      l.appendChild(input); l.appendChild(dot); l.appendChild(ct);
+      input.addEventListener('change', function () {
+        if (multi) {
+          l.classList.toggle('on', input.checked);
+        } else {
+          var all = wrap.querySelectorAll('.choice');
+          for (var k = 0; k < all.length; k++) all[k].classList.remove('on');
+          l.classList.add('on');
+          if (name === 'q2' && i === Q2_OTHER) $('q2more').focus();
+        }
+        progress();
+      });
+      wrap.appendChild(l);
+    });
+  }
+  var groups = document.querySelectorAll('.choices');
+  build(groups[0], Q2, false);
+  build(groups[1], Q3, true);
+  build(groups[2], Q4, false);
+
+  /* ---------- reading the form ---------- */
+  function picked(name) {
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? parseInt(el.value, 10) : -1;
+  }
+  function pickedMany(name) {
+    var els = document.querySelectorAll('input[name="' + name + '"]:checked'), out = [];
+    for (var i = 0; i < els.length; i++) out.push(parseInt(els[i].value, 10));
+    return out;
+  }
+  function trim(id) { return $(id).value.trim(); }
+
+  function state() {
+    return [trim('q1'), picked('q2'), trim('q2more'), pickedMany('q3'), trim('q3other'),
+            picked('q4'), trim('q5'), trim('q6'), trim('q7')];
+  }
+  function filled(s) {
+    return [
+      !!s[0],
+      s[1] > -1 && (s[1] !== Q2_OTHER || !!s[2]),
+      s[3].length > 0,
+      s[5] > -1,
+      !!s[6], !!s[7], !!s[8]
+    ];
+  }
+  function progress() {
+    var f = filled(state()), segs = $('rail').children, n = 0, i;
+    for (i = 0; i < 7; i++) {
+      segs[i].classList.toggle('lit', f[i]);
+      if (f[i]) n++;
+    }
+    $('rcount').textContent = n;
+    var qs = document.querySelectorAll('.q');
+    for (i = 0; i < qs.length; i++) {
+      qs[i].classList.toggle('answered', f[i]);
+      if (f[i]) qs[i].classList.remove('bad');
+    }
+  }
+  ['q1', 'q2more', 'q3other', 'q5', 'q6', 'q7'].forEach(function (id) {
+    $(id).addEventListener('input', progress);
+  });
+
+  /* ---------- submit ---------- */
+  function show(id) {
+    var views = document.querySelectorAll('.view');
+    for (var i = 0; i < views.length; i++) views[i].classList.toggle('on', views[i].id === id);
+  }
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var s = state(), f = filled(s), qs = document.querySelectorAll('.q'), first = null;
+    for (var i = 0; i < 6; i++) {
+      if (!f[i]) { qs[i].classList.add('bad'); if (!first) first = qs[i]; }
+    }
+    if (first) {
+      $('formerr').textContent = 'Six answers needed, the last one is optional';
+      first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    $('formerr').textContent = '';
+    $('code').textContent = 'AMP2-' + encode(JSON.stringify(s));
+    show('v-done');
+    window.scrollTo(0, 0);
+  });
+
+  $('back').addEventListener('click', function () { show('v-form'); window.scrollTo(0, 0); });
+
+  $('copy').addEventListener('click', function () {
+    var text = $('code').textContent;
+    var ok = function () { toast('Copied, now send it to Dom'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok, fallback);
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); ok(); }
+      catch (err) { toast('Select the code and copy it by hand', true); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  /* ================= INBOX ================= */
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || []; }
+    catch (err) { return []; }
+  }
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(rows)); }
+    catch (err) { toast('This browser will not save the inbox', true); }
+  }
+  var rows = load();
+
+  function esc(str) {
+    return String(str).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function label(list, i) { return (i > -1 && list[i]) ? list[i] : 'No answer'; }
+  function labels(list, arr) {
+    if (!arr || !arr.length) return [];
+    return arr.map(function (i) { return list[i] || '?'; });
+  }
+
+  function singleCounts(list, key) {
+    var out = list.map(function () { return 0; }), max = 0;
+    rows.forEach(function (r) {
+      var i = r.a[key];
+      if (i > -1 && i < out.length) out[i]++;
+    });
+    out.forEach(function (n) { if (n > max) max = n; });
+    return { out: out, max: max };
+  }
+  function manyCounts(list, key) {
+    var out = list.map(function () { return 0; }), max = 0;
+    rows.forEach(function (r) {
+      (r.a[key] || []).forEach(function (i) { if (i > -1 && i < out.length) out[i]++; });
+    });
+    out.forEach(function (n) { if (n > max) max = n; });
+    return { out: out, max: max };
+  }
+
+  function barBlock(title, list, counts, note) {
+    var html = '<div class="box"><div class="bhead"><h3>' + esc(title) + '</h3>' +
+               (note ? '<span class="n">' + esc(note) + '</span>' : '') +
+               '</div><div class="bbody"><div class="bars">';
+    list.forEach(function (opt, i) {
+      var n = counts.out[i];
+      var pct = counts.max ? Math.round((n / counts.max) * 100) : 0;
+      var cls = 'bar' + (n === 0 ? ' zero' : '') + (n > 0 && n === counts.max ? ' top' : '');
+      html += '<div class="' + cls + '"><span class="bl">' + esc(opt) + '</span>' +
+              '<span class="bn">' + n + '</span>' +
+              '<span class="track"><span class="fill" style="width:' + pct + '%"></span></span></div>';
+    });
+    return html + '</div></div></div>';
+  }
+
+  function render() {
+    $('icount').textContent = rows.length + (rows.length === 1 ? ' response' : ' responses');
+    $('rn').textContent = rows.length;
+
+    $('summary').innerHTML = rows.length
+      ? barBlock('Biggest time cost', Q2, singleCounts(Q2, 1)) +
+        barBlock('Wanted at hand', Q3, manyCounts(Q3, 3), 'pick as many') +
+        barBlock('Where they start looking', Q4, singleCounts(Q4, 5))
+      : '';
+
+    if (!rows.length) {
+      $('responses').innerHTML = '<p class="empty">Nothing yet</p>';
+      return;
+    }
+
+    $('responses').innerHTML = rows.map(function (r, idx) {
+      var a = r.a;
+      var atHand = labels(Q3, a[3]);
+      if (a[4]) atHand.push(a[4]);
+      return '<div class="resp">' +
+        '<div class="rtop"><span class="rname">' + esc(a[0] || 'No name') + '</span>' +
+        '<span class="sp"><button class="mini danger" data-drop="' + idx + '">Remove</button></span></div>' +
+        '<div class="tags">' +
+          '<span class="tag hi">' + esc(label(Q2, a[1])) + '</span>' +
+          '<span class="tag">Starts at ' + esc(label(Q4, a[5])) + '</span>' +
+        '</div>' +
+        '<dl class="qa">' +
+          (a[2] ? '<dt>More on the time cost</dt><dd>' + esc(a[2]) + '</dd>' : '') +
+          '<dt>Wants at hand</dt><dd>' + (atHand.length ? esc(atHand.join(', ')) : 'No answer') + '</dd>' +
+          '<dt>The one thing</dt><dd>' + esc(a[6] || 'No answer') + '</dd>' +
+          '<dt>Tracked with no field</dt><dd>' + esc(a[7] || 'No answer') + '</dd>' +
+          '<dt>Would make it easier</dt>' +
+          (a[8] ? '<dd>' + esc(a[8]) + '</dd>' : '<dd class="none">Left blank</dd>') +
+        '</dl></div>';
+    }).join('');
+  }
+
+  $('responses').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-drop]');
+    if (!btn) return;
+    var i = parseInt(btn.getAttribute('data-drop'), 10);
+    var who = rows[i] && rows[i].a[0] ? rows[i].a[0] : 'this response';
+    if (!window.confirm('Remove ' + who + ' from the inbox?')) return;
+    rows.splice(i, 1);
+    persist(); render();
+    toast('Removed');
+  });
+
+  $('add').addEventListener('click', function () {
+    var found = $('paste').value.match(/AMP2-[A-Za-z0-9_-]+/g) || [];
+    if (!found.length) { toast('No codes in that text', true); return; }
+
+    var have = {}, added = 0, dupes = 0, broken = 0;
+    rows.forEach(function (r) { have[r.code] = true; });
+
+    found.forEach(function (code) {
+      if (have[code]) { dupes++; return; }
+      var arr;
+      try { arr = JSON.parse(decode(code.slice(5))); }
+      catch (err) { broken++; return; }
+      if (!Array.isArray(arr) || arr.length < 9) { broken++; return; }
+      have[code] = true;
+      rows.unshift({ code: code, at: new Date().toISOString(), a: arr });
+      added++;
+    });
+
+    persist(); render();
+    $('paste').value = '';
+
+    var parts = [];
+    if (added) parts.push(added + ' added');
+    if (dupes) parts.push(dupes + ' already in');
+    if (broken) parts.push(broken + ' unreadable');
+    toast(parts.join(', ') || 'Nothing new', !added);
+  });
+
+  $('wipe').addEventListener('click', function () {
+    if (!rows.length) { toast('Already empty'); return; }
+    if (!window.confirm('Delete all ' + rows.length + ' responses? This cannot be undone.')) return;
+    rows = []; persist(); render();
+    toast('Inbox cleared');
+  });
+
+  /* ---------- export ---------- */
+  $('export').addEventListener('click', function () {
+    if (!rows.length) { toast('Nothing to export', true); return; }
+    var head = ['Name', 'Biggest time cost', 'More on that', 'Wanted at hand', 'Also wanted',
+                'Starts at', 'The one thing', 'Tracked with no field', 'Would make it easier', 'Added'];
+    var cell = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    var lines = [head.map(cell).join(',')];
+    rows.forEach(function (r) {
+      var a = r.a;
+      lines.push([a[0], label(Q2, a[1]), a[2] || '', labels(Q3, a[3]).join('; '), a[4] || '',
+                  label(Q4, a[5]), a[6], a[7], a[8] || '', r.at.slice(0, 10)].map(cell).join(','));
+    });
+
+    // BOM keeps Excel happy with accents
+    var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'day-to-day-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    toast('Exported');
+  });
+
+  /* ---------- routing ---------- */
+  function route() {
+    if (location.hash === '#inbox') { render(); show('v-inbox'); }
+    else { show('v-form'); }
+  }
+  window.addEventListener('hashchange', function () { route(); window.scrollTo(0, 0); });
+
+  $('toinbox').addEventListener('click', function () {
+    render(); show('v-inbox'); window.scrollTo(0, 0);
+  });
+  $('toform').addEventListener('click', function () {
+    show('v-form'); window.scrollTo(0, 0);
+  });
+
+  route();
+  progress();
+})();
+</script>
+</body>
+</html>
