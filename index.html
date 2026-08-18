@@ -114,9 +114,9 @@ input,textarea{font-family:inherit;color:inherit}
   transform:scale(0);transition:transform .16s}
 .choices.multi .dot{border-radius:3px}
 .choices.multi .dot::after{border-radius:1px}
-.choice.on{border-color:var(--volt);background:rgba(165,235,1,.07);color:var(--text)}
-.choice.on .dot{border-color:var(--volt)}
-.choice.on .dot::after{transform:scale(1)}
+.choice.on,.choice:has(input:checked){border-color:var(--volt);background:rgba(165,235,1,.07);color:var(--text)}
+.choice.on .dot,.choice:has(input:checked) .dot{border-color:var(--volt)}
+.choice.on .dot::after,.choice:has(input:checked) .dot::after{transform:scale(1)}
 .choice input:focus-visible + .dot{outline:2px solid var(--volt);outline-offset:2px}
 .choice .ct{font-size:14.5px}
 
@@ -257,7 +257,7 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
       <section class="q" data-q="1">
         <div class="qhead"><span class="qnum">01</span>
           <h2 class="qtext">Your name</h2><span class="opt">Required</span></div>
-        <input class="tin" id="q1" name="q1" autocomplete="name" placeholder="First and last" maxlength="80">
+        <input class="tin" id="q1" name="q1" autocomplete="name" maxlength="80">
         <p class="qerr">Put your name so I know who to come back to.</p>
       </section>
 
@@ -265,7 +265,14 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
         <div class="qhead"><span class="qnum">02</span>
           <h2 class="qtext">What usually takes most of your time?</h2>
           <span class="opt">Required</span></div>
-        <div class="choices" role="radiogroup" aria-label="What takes most of your time" data-name="q2"></div>
+        <div class="choices" role="radiogroup" aria-label="What takes most of your time" data-name="q2">
+          <label class="choice"><input type="radio" name="q2" value="0"><span class="dot"></span><span class="ct">Updating creator numbers and stats</span></label>
+          <label class="choice"><input type="radio" name="q2" value="1"><span class="dot"></span><span class="ct">Putting information together for a brand or client</span></label>
+          <label class="choice"><input type="radio" name="q2" value="2"><span class="dot"></span><span class="ct">Chasing creators for content or updates</span></label>
+          <label class="choice"><input type="radio" name="q2" value="3"><span class="dot"></span><span class="ct">Working out pricing for a deal</span></label>
+          <label class="choice"><input type="radio" name="q2" value="4"><span class="dot"></span><span class="ct">Scheduling and calendar coordination</span></label>
+          <label class="choice"><input type="radio" name="q2" value="5"><span class="dot"></span><span class="ct">Other</span></label>
+        </div>
         <div class="sub">
           <label class="sublab" for="q2more">Explain more please</label>
           <textarea class="tin" id="q2more" style="min-height:80px"
@@ -279,7 +286,17 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
           <h2 class="qtext">What do you need most at hand?</h2>
           <span class="opt">Required</span></div>
         <p class="say">The stuff you want sitting right in front of you, not two clicks away. Pick as many as you want.</p>
-        <div class="choices multi" role="group" aria-label="What you need at hand" data-name="q3"></div>
+        <div class="choices multi" role="group" aria-label="What you need at hand" data-name="q3">
+          <label class="choice"><input type="checkbox" name="q3" value="0"><span class="dot"></span><span class="ct">Follower and view numbers</span></label>
+          <label class="choice"><input type="checkbox" name="q3" value="1"><span class="dot"></span><span class="ct">Engagement rate</span></label>
+          <label class="choice"><input type="checkbox" name="q3" value="2"><span class="dot"></span><span class="ct">Contact details</span></label>
+          <label class="choice"><input type="checkbox" name="q3" value="3"><span class="dot"></span><span class="ct">Best way and time to reach them</span></label>
+          <label class="choice"><input type="checkbox" name="q3" value="4"><span class="dot"></span><span class="ct">What they are already booked on</span></label>
+          <label class="choice"><input type="checkbox" name="q3" value="5"><span class="dot"></span><span class="ct">Which brands they have worked with</span></label>
+          <label class="choice"><input type="checkbox" name="q3" value="6"><span class="dot"></span><span class="ct">Games they play</span></label>
+          <label class="choice"><input type="checkbox" name="q3" value="7"><span class="dot"></span><span class="ct">Region and timezone</span></label>
+          <label class="choice"><input type="checkbox" name="q3" value="8"><span class="dot"></span><span class="ct">Anything that blocks a deal</span></label>
+        </div>
         <div class="sub">
           <label class="sublab" for="q3other">Something not on that list</label>
           <input class="tin" id="q3other" placeholder="Optional" maxlength="200">
@@ -291,7 +308,13 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
         <div class="qhead"><span class="qnum">04</span>
           <h2 class="qtext">When you need a creator's full details, where do you start?</h2>
           <span class="opt">Required</span></div>
-        <div class="choices" role="radiogroup" aria-label="Where you start" data-name="q4"></div>
+        <div class="choices" role="radiogroup" aria-label="Where you start" data-name="q4">
+          <label class="choice"><input type="radio" name="q4" value="0"><span class="dot"></span><span class="ct">The shared roster</span></label>
+          <label class="choice"><input type="radio" name="q4" value="1"><span class="dot"></span><span class="ct">My own notes or file</span></label>
+          <label class="choice"><input type="radio" name="q4" value="2"><span class="dot"></span><span class="ct">Asking a teammate</span></label>
+          <label class="choice"><input type="radio" name="q4" value="3"><span class="dot"></span><span class="ct">Going straight to the creator’s channels</span></label>
+          <label class="choice"><input type="radio" name="q4" value="4"><span class="dot"></span><span class="ct">Depends on what I need</span></label>
+        </div>
         <p class="qerr">Pick the one you reach for first.</p>
       </section>
 
@@ -435,36 +458,24 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
     return new TextDecoder().decode(bytes);
   }
 
-  /* ---------- build the choice lists ---------- */
-  function build(wrap, options, multi) {
-    var name = wrap.getAttribute('data-name');
-    options.forEach(function (text, i) {
-      var l = document.createElement('label');
-      l.className = 'choice';
-      var input = document.createElement('input');
-      input.type = multi ? 'checkbox' : 'radio';
-      input.name = name; input.value = String(i);
-      var dot = document.createElement('span'); dot.className = 'dot';
-      var ct = document.createElement('span'); ct.className = 'ct'; ct.textContent = text;
-      l.appendChild(input); l.appendChild(dot); l.appendChild(ct);
-      input.addEventListener('change', function () {
-        if (multi) {
-          l.classList.toggle('on', input.checked);
-        } else {
-          var all = wrap.querySelectorAll('.choice');
-          for (var k = 0; k < all.length; k++) all[k].classList.remove('on');
-          l.classList.add('on');
-          if (name === 'q2' && i === Q2_OTHER) $('q2more').focus();
-        }
-        progress();
-      });
-      wrap.appendChild(l);
-    });
-  }
-  var groups = document.querySelectorAll('.choices');
-  build(groups[0], Q2, false);
-  build(groups[1], Q3, true);
-  build(groups[2], Q4, false);
+  /* ---------- choice behaviour ---------- */
+  // The options are static markup, so this only wires up the selected state.
+  $('form').addEventListener('change', function (e) {
+    var input = e.target;
+    if (!input.name) return;
+    var l = input.closest('.choice');
+    if (l) {
+      if (input.type === 'radio') {
+        var sibs = l.parentElement.querySelectorAll('.choice');
+        for (var k = 0; k < sibs.length; k++) sibs[k].classList.remove('on');
+        l.classList.add('on');
+        if (input.name === 'q2' && parseInt(input.value, 10) === Q2_OTHER) $('q2more').focus();
+      } else {
+        l.classList.toggle('on', input.checked);
+      }
+    }
+    progress();
+  });
 
   /* ---------- reading the form ---------- */
   function picked(name) {
