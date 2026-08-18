@@ -8,7 +8,7 @@ One HTML file, no build step, no framework. Answers go to a Supabase table. Noth
 
 1. Run `supabase/setup.sql` in the Supabase SQL editor. It creates the `responses` table and its row level security policies.
 2. Create one user under Authentication > Users. That is the account that reads the answers.
-3. Open `index.html` and paste your project URL and anon key into the two variables at the top of the script block.
+3. Open `index.html` and paste two values into the variables at the top of the script block. The project URL is under Settings > Data API, and the key is the publishable key under Settings > API Keys.
 4. Push, and serve it from GitHub Pages.
 
 ## How it works
@@ -17,7 +17,9 @@ Anyone with the link can submit. The `anon` role holds insert permission and not
 
 Reading requires signing in. Hit **Inbox** in the footer, sign in with the user from step 2, and the page pulls the rows straight from the database. Counts per question at the top, every written answer below, CSV export, and delete for junk entries.
 
-The anon key in this file is meant to be public. It is not a secret and it grants nothing beyond insert. The service role key must never appear here.
+The publishable key in this file is meant to be public. It grants nothing beyond insert. A secret key, the `sb_secret_` kind, must never appear here.
+
+One protocol detail worth keeping: a publishable key is only ever sent as the `apikey` header. Supabase rejects it in `Authorization: Bearer`, so that header is set only once a user has signed in and there is a real session token to put in it.
 
 ## Editing the questions
 

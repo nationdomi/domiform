@@ -422,10 +422,14 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
 
   /* =====================================================================
      PASTE YOUR TWO SUPABASE VALUES HERE
-     Supabase dashboard > Project Settings > API
+
+     URL  Dashboard > Settings > Data API > Project URL
+     KEY  Dashboard > Settings > API Keys > Publishable key
+          It starts sb_publishable_ and is safe in a public file.
+          Never paste a secret key here. That one starts sb_secret_.
      ===================================================================== */
   var SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
-  var SUPABASE_ANON_KEY = 'YOUR-ANON-KEY';
+  var SUPABASE_KEY = 'YOUR-PUBLISHABLE-KEY';
   /* ===================================================================== */
 
   var Q2 = ['Updating creator numbers and stats', 'Putting information together for a brand or client',
@@ -443,7 +447,7 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
 
   var TOKEN_KEY = 'amp-dtd-token';
   var configured = SUPABASE_URL.indexOf('YOUR-PROJECT') === -1 &&
-                   SUPABASE_ANON_KEY.indexOf('YOUR-ANON') === -1;
+                   SUPABASE_KEY.indexOf('YOUR-PUBLISHABLE') === -1;
 
   var $ = function (id) { return document.getElementById(id); };
   var openedAt = Date.now();
@@ -477,12 +481,14 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
 
   function api(path, opts) {
     opts = opts || {};
-    var bearer = opts.auth === false ? SUPABASE_ANON_KEY : (token() || SUPABASE_ANON_KEY);
     var headers = {
-      apikey: SUPABASE_ANON_KEY,
-      Authorization: 'Bearer ' + bearer,
+      apikey: SUPABASE_KEY,
       'Content-Type': 'application/json'
     };
+    // Only a user session token belongs in Authorization. A publishable key
+    // sent there is rejected, so an anonymous call carries the apikey alone.
+    var jwt = opts.auth === false ? null : token();
+    if (jwt) headers.Authorization = 'Bearer ' + jwt;
     if (opts.prefer) headers.Prefer = opts.prefer;
     return fetch(SUPABASE_URL + path, {
       method: opts.method || 'GET',
@@ -754,7 +760,7 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
 
     fetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
       method: 'POST',
-      headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: $('email').value.trim(), password: $('pw').value })
     }).then(function (res) {
       return res.json().then(function (body) { return { ok: res.ok, body: body }; });
