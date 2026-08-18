@@ -2,22 +2,23 @@
 
 A short internal survey for the Amplified talent managers, about how they actually use the roster today.
 
-One file, no build step, no backend, no tracking. `index.html` is the whole thing.
+One HTML file, no build step, no framework. Answers go to a Supabase table. Nothing here touches the main Amplified site or its database.
+
+## Setup
+
+1. Run `supabase/setup.sql` in the Supabase SQL editor. It creates the `responses` table and its row level security policies.
+2. Create one user under Authentication > Users. That is the account that reads the answers.
+3. Open `index.html` and paste your project URL and anon key into the two variables at the top of the script block.
+4. Push, and serve it from GitHub Pages.
 
 ## How it works
 
-Someone fills the form in and hits Finish. Their answers get packed into a code that starts with `AMP3-`. They send that code over Slack. Nothing leaves their browser on its own.
+Anyone with the link can submit. The `anon` role holds insert permission and nothing else, so a visitor cannot read a single row back, their own included.
 
-To read the answers, open the same page, hit **Inbox** in the footer, and paste the codes in. One code or a whole pasted thread, it picks out every code it finds and skips duplicates. From there you get counts per question, the full written answers, and a CSV export.
+Reading requires signing in. Hit **Inbox** in the footer, sign in with the user from step 2, and the page pulls the rows straight from the database. Counts per question at the top, every written answer below, CSV export, and delete for junk entries.
 
-The inbox is stored in `localStorage`, so it lives in one browser on one machine. Clearing site data clears it.
-
-## Running it
-
-Open `index.html`. That is it.
-
-To publish, push this repo and turn on GitHub Pages, serving from the root of `main`.
+The anon key in this file is meant to be public. It is not a secret and it grants nothing beyond insert. The service role key must never appear here.
 
 ## Editing the questions
 
-The three choice lists are arrays at the top of the script block in `index.html`: `Q2`, `Q3`, `Q4`. Adding or reordering options changes what old codes decode to, so if any codes are already out there, add to the end of a list rather than reshuffling it.
+The three choice lists live twice: as static markup in the form, and as the `Q2`, `Q3` and `Q4` arrays in the script. Change both. Answers are stored as label text rather than numbers, so reordering options will not corrupt anything already collected, but old and new wording will show as separate lines in the counts.

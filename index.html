@@ -152,13 +152,14 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
 .handoff h2{font-family:var(--disp);font-stretch:condensed;text-transform:none;font-weight:500;
   font-size:clamp(38px,8vw,62px);line-height:.92;color:var(--volt)}
 .handoff p{color:var(--mute);margin-top:14px;max-width:48ch}
-.codebox{margin-top:22px;border:1px solid var(--line2);background:rgba(4,7,10,.72);border-radius:var(--rs);
-  padding:15px 16px;font-family:var(--mono);font-size:11.5px;line-height:1.75;color:var(--cyan);
-  word-break:break-all;max-height:150px;overflow-y:auto}
-.steps{list-style:none;counter-reset:s;margin-top:22px;display:flex;flex-direction:column;gap:9px}
-.steps li{counter-increment:s;display:flex;gap:11px;font-size:14px;color:var(--mute)}
-.steps li::before{content:counter(s,decimal-leading-zero);font-family:var(--mono);font-size:10px;
-  color:var(--volt);padding-top:4px;flex:none}
+/* ---------- sign in ---------- */
+.gate{max-width:360px}
+.gate .field{margin-bottom:12px}
+.gate label{font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--dim);display:block;margin-bottom:7px}
+.gatemsg{color:var(--red);font-family:var(--mono);font-size:10px;letter-spacing:.08em;
+  text-transform:uppercase;min-height:14px;margin-top:14px}
+.hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}
 
 /* ---------- inbox ---------- */
 .ibar{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:26px}
@@ -345,8 +346,10 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
         <textarea class="tin" id="q7" placeholder="One button that does what" maxlength="2000"></textarea>
       </section>
 
+      <input class="hp" id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
       <div class="actions">
-        <button type="submit" class="btn solid">Finish</button>
+        <button type="submit" class="btn solid" id="send">Finish</button>
         <span class="formerr" id="formerr"></span>
       </div>
     </form>
@@ -359,18 +362,8 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
   <section class="view" id="v-done">
     <div class="mast"><p class="eyebrow">Amplified <b>/</b> day to day</p></div>
     <div class="handoff">
-      <h2>that is it</h2>
-      <p>Nothing got sent anywhere. Your answers are packed into the code below and it only counts once you hand it over.</p>
-      <div class="codebox" id="code"></div>
-      <ol class="steps">
-        <li>Copy the code.</li>
-        <li>Send it to Dom on Slack. No message needed, the code is the whole thing.</li>
-        <li>Done. Thank you.</li>
-      </ol>
-      <div class="actions">
-        <button class="btn solid" id="copy">Copy the code</button>
-        <button class="btn" id="back">Change an answer</button>
-      </div>
+      <h2>got it</h2>
+      <p>That is in. Nothing else needed from you, and you can close the tab. Thank you, this genuinely helps.</p>
     </div>
     <p class="foot">Amplified <b>/</b> worldwide</p>
   </section>
@@ -383,30 +376,39 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
         <h2>Inbox</h2>
         <span class="cnt" id="icount">0 responses</span>
         <div class="sp">
+          <button class="mini" id="refresh">Refresh</button>
           <button class="mini" id="export">Export CSV</button>
-          <button class="mini danger" id="wipe">Clear all</button>
+          <button class="mini danger" id="signout">Sign out</button>
         </div>
       </div>
     </div>
 
-    <div class="box">
-      <div class="bhead"><h3>Add responses</h3></div>
+    <div class="box" id="gate">
+      <div class="bhead"><h3>Sign in</h3></div>
       <div class="bbody">
-        <textarea class="tin" id="paste" placeholder="Paste one code, or the whole Slack thread. Every code in the text gets picked up and duplicates are ignored."></textarea>
-        <div class="actions" style="margin-top:14px">
-          <button class="btn solid" id="add">Add</button>
-        </div>
+        <form class="gate" id="login">
+          <div class="field"><label for="email">Email</label>
+            <input class="tin" id="email" type="email" autocomplete="username"></div>
+          <div class="field"><label for="pw">Password</label>
+            <input class="tin" id="pw" type="password" autocomplete="current-password"></div>
+          <div class="actions" style="margin-top:18px">
+            <button type="submit" class="btn solid" id="signin">Sign in</button>
+          </div>
+          <p class="gatemsg" id="gatemsg"></p>
+        </form>
       </div>
     </div>
 
-    <div id="summary"></div>
+    <div id="inboxbody" hidden>
+      <div id="summary"></div>
 
-    <div class="box">
-      <div class="bhead"><h3>Responses</h3><span class="n" id="rn">0</span></div>
-      <div id="responses"><p class="empty">Nothing yet</p></div>
+      <div class="box">
+        <div class="bhead"><h3>Responses</h3><span class="n" id="rn">0</span></div>
+        <div id="responses"><p class="empty">Nothing yet</p></div>
+      </div>
     </div>
 
-    <p class="foot">Stored in this browser only <b>/</b> clearing site data clears the inbox
+    <p class="foot">Live from the database
       <button type="button" id="toform">Back to the form</button></p>
   </section>
 
@@ -417,6 +419,14 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
 <script>
 (function () {
   'use strict';
+
+  /* =====================================================================
+     PASTE YOUR TWO SUPABASE VALUES HERE
+     Supabase dashboard > Project Settings > API
+     ===================================================================== */
+  var SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
+  var SUPABASE_ANON_KEY = 'YOUR-ANON-KEY';
+  /* ===================================================================== */
 
   var Q2 = ['Updating creator numbers and stats', 'Putting information together for a brand or client',
             'Chasing creators for content or updates', 'Working out pricing for a deal',
@@ -431,9 +441,12 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
   var Q4 = ['The shared roster', 'My own notes or file', 'Asking a teammate',
             'Going straight to the creator’s channels', 'Depends on what I need'];
 
-  var KEY = 'amp-daytoday-v3';
+  var TOKEN_KEY = 'amp-dtd-token';
+  var configured = SUPABASE_URL.indexOf('YOUR-PROJECT') === -1 &&
+                   SUPABASE_ANON_KEY.indexOf('YOUR-ANON') === -1;
 
   var $ = function (id) { return document.getElementById(id); };
+  var openedAt = Date.now();
 
   /* ---------- toast ---------- */
   var toastEl = $('toast'), toastT;
@@ -442,21 +455,40 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
     toastEl.classList.toggle('bad', !!bad);
     toastEl.classList.add('on');
     clearTimeout(toastT);
-    toastT = setTimeout(function () { toastEl.classList.remove('on'); }, 2800);
+    toastT = setTimeout(function () { toastEl.classList.remove('on'); }, 3200);
   }
 
-  /* ---------- code encoding ---------- */
-  function encode(str) {
-    var bytes = new TextEncoder().encode(str), bin = '';
-    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  /* ---------- the database ---------- */
+  // Memory is the real store. sessionStorage only saves you a sign in after
+  // a refresh, and it is blocked in some browsers, so it can never be the gate.
+  var authToken = null;
+  function token() {
+    if (authToken) return authToken;
+    try { authToken = sessionStorage.getItem(TOKEN_KEY); } catch (err) { /* blocked */ }
+    return authToken;
   }
-  function decode(s) {
-    var b = s.replace(/-/g, '+').replace(/_/g, '/');
-    while (b.length % 4) b += '=';
-    var bin = atob(b), bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
+  function setToken(t) {
+    authToken = t || null;
+    try {
+      if (t) sessionStorage.setItem(TOKEN_KEY, t);
+      else sessionStorage.removeItem(TOKEN_KEY);
+    } catch (err) { /* blocked, this session stays in memory only */ }
+  }
+
+  function api(path, opts) {
+    opts = opts || {};
+    var bearer = opts.auth === false ? SUPABASE_ANON_KEY : (token() || SUPABASE_ANON_KEY);
+    var headers = {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: 'Bearer ' + bearer,
+      'Content-Type': 'application/json'
+    };
+    if (opts.prefer) headers.Prefer = opts.prefer;
+    return fetch(SUPABASE_URL + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body || undefined
+    });
   }
 
   /* ---------- choice behaviour ---------- */
@@ -522,14 +554,21 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
     $(id).addEventListener('input', progress);
   });
 
-  /* ---------- submit ---------- */
   function show(id) {
     var views = document.querySelectorAll('.view');
     for (var i = 0; i < views.length; i++) views[i].classList.toggle('on', views[i].id === id);
   }
+  function labelsOf(list, idxs) {
+    return (idxs || []).map(function (i) { return list[i]; }).filter(Boolean);
+  }
+
+  /* ---------- sending ---------- */
+  var sending = false;
 
   $('form').addEventListener('submit', function (e) {
     e.preventDefault();
+    if (sending) return;
+
     var s = state(), f = filled(s), qs = document.querySelectorAll('.q'), first = null;
     for (var i = 0; i < 6; i++) {
       if (!f[i]) { qs[i].classList.add('bad'); if (!first) first = qs[i]; }
@@ -539,78 +578,85 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
       first.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    $('formerr').textContent = '';
-    $('code').textContent = 'AMP3-' + encode(JSON.stringify(s));
-    show('v-done');
-    window.scrollTo(0, 0);
-  });
-
-  $('back').addEventListener('click', function () { show('v-form'); window.scrollTo(0, 0); });
-
-  $('copy').addEventListener('click', function () {
-    var text = $('code').textContent;
-    var ok = function () { toast('Copied, now send it to Dom'); };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(ok, fallback);
-    } else { fallback(); }
-    function fallback() {
-      var ta = document.createElement('textarea');
-      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); ok(); }
-      catch (err) { toast('Select the code and copy it by hand', true); }
-      document.body.removeChild(ta);
+    if ($('hp').value) { $('formerr').textContent = 'Submission blocked'; return; }
+    if (Date.now() - openedAt < 4000) {
+      $('formerr').textContent = 'That was too quick, give it a second and try again';
+      return;
     }
+    if (!configured) {
+      $('formerr').textContent = 'This page has no database connected yet';
+      return;
+    }
+
+    var payload = {
+      name: s[0],
+      time_cost: labelsOf(Q2, s[1]),
+      time_cost_more: s[2] || null,
+      at_hand: labelsOf(Q3, s[3]),
+      at_hand_other: s[4] || null,
+      starts_at: Q4[s[5]],
+      one_thing: s[6],
+      own_tracking: s[7],
+      easier: s[8] || null
+    };
+
+    sending = true;
+    $('formerr').textContent = '';
+    var btn = $('send');
+    btn.disabled = true;
+    btn.textContent = 'Sending';
+
+    api('/rest/v1/responses', {
+      method: 'POST',
+      prefer: 'return=minimal',
+      auth: false,
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      if (!res.ok) return res.text().then(function (t) { throw new Error(t || res.status); });
+      show('v-done');
+      window.scrollTo(0, 0);
+    }).catch(function (err) {
+      $('formerr').textContent = 'That did not send. Check your connection and try again.';
+      console.error('submit failed', err);
+    }).then(function () {
+      sending = false;
+      btn.disabled = false;
+      btn.textContent = 'Finish';
+    });
   });
 
   /* ================= INBOX ================= */
-  function load() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || []; }
-    catch (err) { return []; }
-  }
-  function persist() {
-    try { localStorage.setItem(KEY, JSON.stringify(rows)); }
-    catch (err) { toast('This browser will not save the inbox', true); }
-  }
-  var rows = load();
+  var rows = [];
 
   function esc(str) {
     return String(str).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
-  function label(list, i) { return (i > -1 && list[i]) ? list[i] : 'No answer'; }
-  function labels(list, arr) {
-    if (!arr || !arr.length) return [];
-    return arr.map(function (i) { return list[i] || '?'; });
-  }
 
-  function singleCounts(list, key) {
+  function counts(list, key) {
     var out = list.map(function () { return 0; }), max = 0;
     rows.forEach(function (r) {
-      var i = r.a[key];
-      if (i > -1 && i < out.length) out[i]++;
-    });
-    out.forEach(function (n) { if (n > max) max = n; });
-    return { out: out, max: max };
-  }
-  function manyCounts(list, key) {
-    var out = list.map(function () { return 0; }), max = 0;
-    rows.forEach(function (r) {
-      (r.a[key] || []).forEach(function (i) { if (i > -1 && i < out.length) out[i]++; });
+      var v = r[key];
+      var arr = Array.isArray(v) ? v : (v ? [v] : []);
+      arr.forEach(function (text) {
+        var i = list.indexOf(text);
+        if (i > -1) out[i]++;
+      });
     });
     out.forEach(function (n) { if (n > max) max = n; });
     return { out: out, max: max };
   }
 
-  function barBlock(title, list, counts, note) {
+  function barBlock(title, list, key, note) {
+    var c = counts(list, key);
     var html = '<div class="box"><div class="bhead"><h3>' + esc(title) + '</h3>' +
                (note ? '<span class="n">' + esc(note) + '</span>' : '') +
                '</div><div class="bbody"><div class="bars">';
     list.forEach(function (opt, i) {
-      var n = counts.out[i];
-      var pct = counts.max ? Math.round((n / counts.max) * 100) : 0;
-      var cls = 'bar' + (n === 0 ? ' zero' : '') + (n > 0 && n === counts.max ? ' top' : '');
+      var n = c.out[i];
+      var pct = c.max ? Math.round((n / c.max) * 100) : 0;
+      var cls = 'bar' + (n === 0 ? ' zero' : '') + (n > 0 && n === c.max ? ' top' : '');
       html += '<div class="' + cls + '"><span class="bl">' + esc(opt) + '</span>' +
               '<span class="bn">' + n + '</span>' +
               '<span class="track"><span class="fill" style="width:' + pct + '%"></span></span></div>';
@@ -618,14 +664,19 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
     return html + '</div></div></div>';
   }
 
+  function when(iso) {
+    var d = new Date(iso);
+    return isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  }
+
   function render() {
     $('icount').textContent = rows.length + (rows.length === 1 ? ' response' : ' responses');
     $('rn').textContent = rows.length;
 
     $('summary').innerHTML = rows.length
-      ? barBlock('Biggest time cost', Q2, manyCounts(Q2, 1), 'pick as many') +
-        barBlock('Wanted at hand', Q3, manyCounts(Q3, 3), 'pick as many') +
-        barBlock('Where they start looking', Q4, singleCounts(Q4, 5))
+      ? barBlock('Biggest time cost', Q2, 'time_cost', 'pick as many') +
+        barBlock('Wanted at hand', Q3, 'at_hand', 'pick as many') +
+        barBlock('Where they start looking', Q4, 'starts_at')
       : '';
 
     if (!rows.length) {
@@ -633,90 +684,141 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
       return;
     }
 
-    $('responses').innerHTML = rows.map(function (r, idx) {
-      var a = r.a;
-      var atHand = labels(Q3, a[3]);
-      if (a[4]) atHand.push(a[4]);
+    $('responses').innerHTML = rows.map(function (r) {
+      var atHand = (r.at_hand || []).slice();
+      if (r.at_hand_other) atHand.push(r.at_hand_other);
       return '<div class="resp">' +
-        '<div class="rtop"><span class="rname">' + esc(a[0] || 'No name') + '</span>' +
-        '<span class="sp"><button class="mini danger" data-drop="' + idx + '">Remove</button></span></div>' +
+        '<div class="rtop"><span class="rname">' + esc(r.name || 'No name') + '</span>' +
+        '<span class="tag">' + esc(when(r.created_at)) + '</span>' +
+        '<span class="sp"><button class="mini danger" data-drop="' + esc(r.id) + '">Remove</button></span></div>' +
         '<div class="tags">' +
-          labels(Q2, a[1]).map(function (t) {
+          (r.time_cost || []).map(function (t) {
             return '<span class="tag hi">' + esc(t) + '</span>';
           }).join('') +
-          '<span class="tag">Starts at ' + esc(label(Q4, a[5])) + '</span>' +
+          '<span class="tag">Starts at ' + esc(r.starts_at || '?') + '</span>' +
         '</div>' +
         '<dl class="qa">' +
-          (a[2] ? '<dt>More on the time cost</dt><dd>' + esc(a[2]) + '</dd>' : '') +
+          (r.time_cost_more ? '<dt>More on the time cost</dt><dd>' + esc(r.time_cost_more) + '</dd>' : '') +
           '<dt>Wants at hand</dt><dd>' + (atHand.length ? esc(atHand.join(', ')) : 'No answer') + '</dd>' +
-          '<dt>The one thing</dt><dd>' + esc(a[6] || 'No answer') + '</dd>' +
-          '<dt>Tracked with no field</dt><dd>' + esc(a[7] || 'No answer') + '</dd>' +
+          '<dt>The one thing</dt><dd>' + esc(r.one_thing || '') + '</dd>' +
+          '<dt>Tracked with no field</dt><dd>' + esc(r.own_tracking || '') + '</dd>' +
           '<dt>Would make it easier</dt>' +
-          (a[8] ? '<dd>' + esc(a[8]) + '</dd>' : '<dd class="none">Left blank</dd>') +
+          (r.easier ? '<dd>' + esc(r.easier) + '</dd>' : '<dd class="none">Left blank</dd>') +
         '</dl></div>';
     }).join('');
   }
 
+  function showLogin(msg) {
+    $('gate').hidden = false;
+    $('inboxbody').hidden = true;
+    $('gatemsg').textContent = msg || '';
+  }
+  function hideLogin() {
+    $('gate').hidden = true;
+    $('inboxbody').hidden = false;
+  }
+
+  function fetchRows() {
+    if (!configured) { showLogin('This page has no database connected yet.'); return; }
+    if (!token()) { showLogin(''); return; }
+
+    $('refresh').disabled = true;
+    api('/rest/v1/responses?select=*&order=created_at.desc').then(function (res) {
+      if (res.status === 401 || res.status === 403) {
+        setToken(null);
+        showLogin('That session expired. Sign in again.');
+        return null;
+      }
+      if (!res.ok) throw new Error(res.status);
+      return res.json();
+    }).then(function (data) {
+      if (!data) return;
+      rows = data;
+      hideLogin();
+      render();
+    }).catch(function (err) {
+      toast('Could not load the responses', true);
+      console.error('load failed', err);
+    }).then(function () {
+      $('refresh').disabled = false;
+    });
+  }
+
+  $('login').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!configured) { $('gatemsg').textContent = 'No database connected yet.'; return; }
+    var btn = $('signin');
+    btn.disabled = true;
+    btn.textContent = 'Signing in';
+    $('gatemsg').textContent = '';
+
+    fetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: $('email').value.trim(), password: $('pw').value })
+    }).then(function (res) {
+      return res.json().then(function (body) { return { ok: res.ok, body: body }; });
+    }).then(function (r) {
+      if (!r.ok || !r.body.access_token) {
+        $('gatemsg').textContent = r.body.error_description || r.body.msg || 'That did not work';
+        return;
+      }
+      setToken(r.body.access_token);
+      $('pw').value = '';
+      fetchRows();
+    }).catch(function () {
+      $('gatemsg').textContent = 'Could not reach the database';
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = 'Sign in';
+    });
+  });
+
+  $('signout').addEventListener('click', function () {
+    setToken(null);
+    rows = [];
+    render();
+    showLogin('Signed out.');
+  });
+
+  $('refresh').addEventListener('click', fetchRows);
+
   $('responses').addEventListener('click', function (e) {
     var btn = e.target.closest('[data-drop]');
     if (!btn) return;
-    var i = parseInt(btn.getAttribute('data-drop'), 10);
-    var who = rows[i] && rows[i].a[0] ? rows[i].a[0] : 'this response';
-    if (!window.confirm('Remove ' + who + ' from the inbox?')) return;
-    rows.splice(i, 1);
-    persist(); render();
-    toast('Removed');
-  });
+    var id = btn.getAttribute('data-drop');
+    var row = rows.filter(function (r) { return r.id === id; })[0];
+    if (!window.confirm('Delete ' + ((row && row.name) || 'this response') + ' for good?')) return;
 
-  $('add').addEventListener('click', function () {
-    var found = $('paste').value.match(/AMP3-[A-Za-z0-9_-]+/g) || [];
-    if (!found.length) { toast('No codes in that text', true); return; }
-
-    var have = {}, added = 0, dupes = 0, broken = 0;
-    rows.forEach(function (r) { have[r.code] = true; });
-
-    found.forEach(function (code) {
-      if (have[code]) { dupes++; return; }
-      var arr;
-      try { arr = JSON.parse(decode(code.slice(5))); }
-      catch (err) { broken++; return; }
-      if (!Array.isArray(arr) || arr.length < 9) { broken++; return; }
-      have[code] = true;
-      rows.unshift({ code: code, at: new Date().toISOString(), a: arr });
-      added++;
+    btn.disabled = true;
+    api('/rest/v1/responses?id=eq.' + encodeURIComponent(id), {
+      method: 'DELETE', prefer: 'return=minimal'
+    }).then(function (res) {
+      if (!res.ok) throw new Error(res.status);
+      rows = rows.filter(function (r) { return r.id !== id; });
+      render();
+      toast('Deleted');
+    }).catch(function () {
+      btn.disabled = false;
+      toast('Could not delete that one', true);
     });
-
-    persist(); render();
-    $('paste').value = '';
-
-    var parts = [];
-    if (added) parts.push(added + ' added');
-    if (dupes) parts.push(dupes + ' already in');
-    if (broken) parts.push(broken + ' unreadable');
-    toast(parts.join(', ') || 'Nothing new', !added);
-  });
-
-  $('wipe').addEventListener('click', function () {
-    if (!rows.length) { toast('Already empty'); return; }
-    if (!window.confirm('Delete all ' + rows.length + ' responses? This cannot be undone.')) return;
-    rows = []; persist(); render();
-    toast('Inbox cleared');
   });
 
   /* ---------- export ---------- */
   $('export').addEventListener('click', function () {
     if (!rows.length) { toast('Nothing to export', true); return; }
     var head = ['Name', 'Biggest time cost', 'More on that', 'Wanted at hand', 'Also wanted',
-                'Starts at', 'The one thing', 'Tracked with no field', 'Would make it easier', 'Added'];
+                'Starts at', 'The one thing', 'Tracked with no field', 'Would make it easier', 'Sent'];
     var cell = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
     var lines = [head.map(cell).join(',')];
     rows.forEach(function (r) {
-      var a = r.a;
-      lines.push([a[0], labels(Q2, a[1]).join('; '), a[2] || '', labels(Q3, a[3]).join('; '), a[4] || '',
-                  label(Q4, a[5]), a[6], a[7], a[8] || '', r.at.slice(0, 10)].map(cell).join(','));
+      lines.push([r.name, (r.time_cost || []).join('; '), r.time_cost_more || '',
+                  (r.at_hand || []).join('; '), r.at_hand_other || '', r.starts_at,
+                  r.one_thing, r.own_tracking, r.easier || '',
+                  (r.created_at || '').slice(0, 10)].map(cell).join(','));
     });
 
-    // BOM keeps Excel happy with accents
+    // the BOM keeps Excel happy with accents
     var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
@@ -730,18 +832,19 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
   });
 
   /* ---------- routing ---------- */
-  function route() {
-    if (location.hash === '#inbox') { render(); show('v-inbox'); }
-    else { show('v-form'); }
+  function openInbox() {
+    show('v-inbox');
+    window.scrollTo(0, 0);
+    if (token()) fetchRows(); else showLogin('');
   }
-  window.addEventListener('hashchange', function () { route(); window.scrollTo(0, 0); });
+  function route() {
+    if (location.hash === '#inbox') openInbox();
+    else show('v-form');
+  }
+  window.addEventListener('hashchange', function () { route(); });
 
-  $('toinbox').addEventListener('click', function () {
-    render(); show('v-inbox'); window.scrollTo(0, 0);
-  });
-  $('toform').addEventListener('click', function () {
-    show('v-form'); window.scrollTo(0, 0);
-  });
+  $('toinbox').addEventListener('click', openInbox);
+  $('toform').addEventListener('click', function () { show('v-form'); window.scrollTo(0, 0); });
 
   route();
   progress();
