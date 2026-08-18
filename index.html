@@ -265,13 +265,14 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
         <div class="qhead"><span class="qnum">02</span>
           <h2 class="qtext">What usually takes most of your time?</h2>
           <span class="opt">Required</span></div>
-        <div class="choices" role="radiogroup" aria-label="What takes most of your time" data-name="q2">
-          <label class="choice"><input type="radio" name="q2" value="0"><span class="dot"></span><span class="ct">Updating creator numbers and stats</span></label>
-          <label class="choice"><input type="radio" name="q2" value="1"><span class="dot"></span><span class="ct">Putting information together for a brand or client</span></label>
-          <label class="choice"><input type="radio" name="q2" value="2"><span class="dot"></span><span class="ct">Chasing creators for content or updates</span></label>
-          <label class="choice"><input type="radio" name="q2" value="3"><span class="dot"></span><span class="ct">Working out pricing for a deal</span></label>
-          <label class="choice"><input type="radio" name="q2" value="4"><span class="dot"></span><span class="ct">Scheduling and calendar coordination</span></label>
-          <label class="choice"><input type="radio" name="q2" value="5"><span class="dot"></span><span class="ct">Other</span></label>
+        <p class="say">More than one is fine.</p>
+        <div class="choices multi" role="group" aria-label="What takes most of your time" data-name="q2">
+          <label class="choice"><input type="checkbox" name="q2" value="0"><span class="dot"></span><span class="ct">Updating creator numbers and stats</span></label>
+          <label class="choice"><input type="checkbox" name="q2" value="1"><span class="dot"></span><span class="ct">Putting information together for a brand or client</span></label>
+          <label class="choice"><input type="checkbox" name="q2" value="2"><span class="dot"></span><span class="ct">Chasing creators for content or updates</span></label>
+          <label class="choice"><input type="checkbox" name="q2" value="3"><span class="dot"></span><span class="ct">Working out pricing for a deal</span></label>
+          <label class="choice"><input type="checkbox" name="q2" value="4"><span class="dot"></span><span class="ct">Scheduling and calendar coordination</span></label>
+          <label class="choice"><input type="checkbox" name="q2" value="5"><span class="dot"></span><span class="ct">Other</span></label>
         </div>
         <div class="sub">
           <label class="sublab" for="q2more">Explain more please</label>
@@ -430,7 +431,7 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
   var Q4 = ['The shared roster', 'My own notes or file', 'Asking a teammate',
             'Going straight to the creator’s channels', 'Depends on what I need'];
 
-  var KEY = 'amp-daytoday-v2';
+  var KEY = 'amp-daytoday-v3';
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -469,9 +470,11 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
         var sibs = l.parentElement.querySelectorAll('.choice');
         for (var k = 0; k < sibs.length; k++) sibs[k].classList.remove('on');
         l.classList.add('on');
-        if (input.name === 'q2' && parseInt(input.value, 10) === Q2_OTHER) $('q2more').focus();
       } else {
         l.classList.toggle('on', input.checked);
+        if (input.name === 'q2' && input.checked && parseInt(input.value, 10) === Q2_OTHER) {
+          $('q2more').focus();
+        }
       }
     }
     progress();
@@ -490,13 +493,13 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
   function trim(id) { return $(id).value.trim(); }
 
   function state() {
-    return [trim('q1'), picked('q2'), trim('q2more'), pickedMany('q3'), trim('q3other'),
+    return [trim('q1'), pickedMany('q2'), trim('q2more'), pickedMany('q3'), trim('q3other'),
             picked('q4'), trim('q5'), trim('q6'), trim('q7')];
   }
   function filled(s) {
     return [
       !!s[0],
-      s[1] > -1 && (s[1] !== Q2_OTHER || !!s[2]),
+      s[1].length > 0 && (s[1].indexOf(Q2_OTHER) === -1 || !!s[2]),
       s[3].length > 0,
       s[5] > -1,
       !!s[6], !!s[7], !!s[8]
@@ -537,7 +540,7 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
       return;
     }
     $('formerr').textContent = '';
-    $('code').textContent = 'AMP2-' + encode(JSON.stringify(s));
+    $('code').textContent = 'AMP3-' + encode(JSON.stringify(s));
     show('v-done');
     window.scrollTo(0, 0);
   });
@@ -620,7 +623,7 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
     $('rn').textContent = rows.length;
 
     $('summary').innerHTML = rows.length
-      ? barBlock('Biggest time cost', Q2, singleCounts(Q2, 1)) +
+      ? barBlock('Biggest time cost', Q2, manyCounts(Q2, 1), 'pick as many') +
         barBlock('Wanted at hand', Q3, manyCounts(Q3, 3), 'pick as many') +
         barBlock('Where they start looking', Q4, singleCounts(Q4, 5))
       : '';
@@ -638,7 +641,9 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
         '<div class="rtop"><span class="rname">' + esc(a[0] || 'No name') + '</span>' +
         '<span class="sp"><button class="mini danger" data-drop="' + idx + '">Remove</button></span></div>' +
         '<div class="tags">' +
-          '<span class="tag hi">' + esc(label(Q2, a[1])) + '</span>' +
+          labels(Q2, a[1]).map(function (t) {
+            return '<span class="tag hi">' + esc(t) + '</span>';
+          }).join('') +
           '<span class="tag">Starts at ' + esc(label(Q4, a[5])) + '</span>' +
         '</div>' +
         '<dl class="qa">' +
@@ -664,7 +669,7 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
   });
 
   $('add').addEventListener('click', function () {
-    var found = $('paste').value.match(/AMP2-[A-Za-z0-9_-]+/g) || [];
+    var found = $('paste').value.match(/AMP3-[A-Za-z0-9_-]+/g) || [];
     if (!found.length) { toast('No codes in that text', true); return; }
 
     var have = {}, added = 0, dupes = 0, broken = 0;
@@ -707,7 +712,7 @@ textarea.tin{resize:vertical;min-height:104px;line-height:1.5}
     var lines = [head.map(cell).join(',')];
     rows.forEach(function (r) {
       var a = r.a;
-      lines.push([a[0], label(Q2, a[1]), a[2] || '', labels(Q3, a[3]).join('; '), a[4] || '',
+      lines.push([a[0], labels(Q2, a[1]).join('; '), a[2] || '', labels(Q3, a[3]).join('; '), a[4] || '',
                   label(Q4, a[5]), a[6], a[7], a[8] || '', r.at.slice(0, 10)].map(cell).join(','));
     });
 

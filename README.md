@@ -6,7 +6,7 @@ One file, no build step, no backend, no tracking. `index.html` is the whole thin
 
 ## How it works
 
-Someone fills the form in and hits Finish. Their answers get packed into a code that starts with `AMP2-`. They send that code over Slack. Nothing leaves their browser on its own.
+Someone fills the form in and hits Finish. Their answers get packed into a code that starts with `AMP3-`. They send that code over Slack. Nothing leaves their browser on its own.
 
 To read the answers, open the same page, hit **Inbox** in the footer, and paste the codes in. One code or a whole pasted thread, it picks out every code it finds and skips duplicates. From there you get counts per question, the full written answers, and a CSV export.
 
